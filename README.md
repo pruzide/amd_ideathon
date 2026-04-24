@@ -131,13 +131,9 @@ The frontend captures context and sends it to the FastAPI backend. If `GEMINI_AP
 - Built-in local fallback ensures the application runs perfectly without external API dependencies.
 - Pytest suite (`tests/test_health_logic.py`) covers BMI logic, allergy detection, score clamping, and dietary boundaries.
 
-## Assumptions Made
-- A fully functional MVP must prioritize stability and immediate value, hence avoiding complex OAuth or databases in a 1-hour hackathon.
-- Default macros and fallback calories use generalized heuristic values to maintain demo viability.
-
 ## Demo Script
 1. Open NutriGuide AI.
-2. Create profile: Name: Sourabh, Age: 25, Gender: Male, Height: 175 cm, Weight: 82 kg, Goal: Weight loss, Diet: Vegetarian, Allergy: None, Budget: Low, Activity: Moderate, Medical context: Diabetes.
+2. Create profile: Name: Gourav, Age: 25, Gender: Male, Height: 175 cm, Weight: 82 kg, Goal: Weight loss, Diet: Vegetarian, Allergy: None, Budget: Low, Activity: Moderate, Medical context: Diabetes.
 3. Go to Meal Analyzer.
 4. Enter: "2 samosas and chai with sugar".
 5. Show: Lower health score, Sugar warning for diabetic user, Fried food concern, Healthier swaps.
