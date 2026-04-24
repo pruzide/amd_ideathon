@@ -1,72 +1,99 @@
 import React, { useState, useEffect } from 'react';
-import { getMeals, deleteMeal, clearMeals } from '../utils/storage';
+import { getMeals, clearMeals } from '../utils/storage';
 
 function DailyTracker() {
   const [meals, setMeals] = useState([]);
+  const [water, setWater] = useState(0);
 
   useEffect(() => {
     setMeals(getMeals());
+    const savedWater = localStorage.getItem('waterCount');
+    if (savedWater) setWater(parseInt(savedWater));
   }, []);
 
-  const handleDelete = (id) => {
-    deleteMeal(id);
-    setMeals(getMeals());
+  const handleClear = () => {
+    clearMeals();
+    setMeals([]);
+    setWater(0);
+    localStorage.removeItem('waterCount');
   };
 
-  const handleClear = () => {
-    if (confirm('Clear all meals?')) {
-      clearMeals();
-      setMeals([]);
-    }
+  const handleAddWater = () => {
+    const newWater = water < 15 ? water + 1 : water;
+    setWater(newWater);
+    localStorage.setItem('waterCount', newWater.toString());
+  };
+
+  const handleRemoveWater = () => {
+    const newWater = water > 0 ? water - 1 : 0;
+    setWater(newWater);
+    localStorage.setItem('waterCount', newWater.toString());
   };
 
   const totalCalories = meals.reduce((sum, m) => sum + m.estimatedCalories, 0);
   const avgScore = meals.length ? Math.round(meals.reduce((sum, m) => sum + m.healthScore, 0) / meals.length) : 0;
-  const bestMeal = meals.length ? [...meals].sort((a,b) => b.healthScore - a.healthScore)[0] : null;
 
   return (
     <div className="daily-tracker fade-in">
-      <h2>Daily Tracker</h2>
+      <h2>Daily Tracker 📈</h2>
       
-      <div className="summary-cards mb-4">
-        <div className="stat-card glass-card mb-2">
-          <h3>Calories</h3>
+      <div className="stats-grid mb-4">
+        <div className="stat-card glass-card">
+          <h3>Total Calories</h3>
           <p className="highlight">{totalCalories}</p>
         </div>
         <div className="stat-card glass-card">
-          <h3>Avg Score</h3>
+          <h3>Meals Tracked</h3>
+          <p className="highlight">{meals.length}</p>
+        </div>
+        <div className="stat-card glass-card">
+          <h3>Avg Health Score</h3>
           <p className="highlight">{avgScore}</p>
         </div>
       </div>
 
-      <div className="meals-list">
-        {meals.length === 0 ? (
-          <p className="empty-msg">No meals logged today.</p>
-        ) : (
-          meals.map(m => (
-            <div key={m.id} className="tracked-meal card mb-2">
-              <div className="meal-header">
-                <h4>{m.mealText}</h4>
-                <button className="btn icon-btn" onClick={() => handleDelete(m.id)}>❌</button>
-              </div>
-              <div className="meal-details">
-                <span className="badge">Score: {m.healthScore}</span>
-                <span className="badge">Cals: {m.estimatedCalories}</span>
-                <small>{new Date(m.timestamp).toLocaleTimeString()}</small>
-              </div>
-            </div>
-          ))
-        )}
+      <div className="card glass-card water-tracker">
+        <h3>💧 Hydration Tracker</h3>
+        <p>Target: 8+ glasses a day</p>
+        <div className="water-glasses">
+          {[...Array(15)].map((_, i) => (
+            <span key={i} className="glass" style={{opacity: i < water ? 1 : 0.3}} onClick={i === water ? handleAddWater : i === water - 1 ? handleRemoveWater : undefined}>
+              🥛
+            </span>
+          ))}
+        </div>
+        <div className="mt-2">
+          <button className="btn outline" onClick={handleAddWater} style={{marginRight: '10px'}}>+ Add Water</button>
+          <button className="btn outline" onClick={handleRemoveWater} disabled={water === 0}>- Remove</button>
+        </div>
       </div>
 
-      {bestMeal && (
-        <div className="alert success mt-4">
-          <strong>Best Meal:</strong> {bestMeal.mealText} ({bestMeal.healthScore}/100)
+      {meals.length === 0 ? (
+        <p>No meals tracked yet today.</p>
+      ) : (
+        <div className="card mt-4">
+          <h3 className="mb-2">Logged Meals</h3>
+          <div style={{display: 'flex', flexDirection: 'column', gap: '15px'}}>
+            {meals.map((meal, index) => (
+              <div key={index} className="tracked-meal" style={{borderLeftColor: meal.healthScore > 70 ? 'var(--success)' : meal.healthScore < 40 ? 'var(--danger)' : 'var(--warning)'}}>
+                <div className="meal-header">
+                  <h4>{meal.mealText}</h4>
+                  <span className="badge" style={{borderColor: 'transparent', background: meal.healthScore > 70 ? 'var(--success)' : meal.healthScore < 40 ? 'var(--danger)' : 'var(--warning)', color: 'white'}}>
+                    Score: {meal.healthScore}
+                  </span>
+                </div>
+                <div className="meal-details">
+                  <span>🔥 {meal.estimatedCalories} kcal</span>
+                  <span>🥩 P: {meal.macros.protein}</span>
+                  <span>🍞 C: {meal.macros.carbs}</span>
+                  <span>🥑 F: {meal.macros.fat}</span>
+                </div>
+                <small className="mt-2 text-muted">{new Date(meal.timestamp).toLocaleTimeString()}</small>
+              </div>
+            ))}
+          </div>
+          <button className="btn danger block mt-4" onClick={handleClear}>Reset Tracker</button>
         </div>
-      )}
-
-      {meals.length > 0 && (
-        <button className="btn danger block mt-4" onClick={handleClear}>Clear All Meals</button>
       )}
     </div>
   );

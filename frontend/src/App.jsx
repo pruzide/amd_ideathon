@@ -12,10 +12,21 @@ import { getProfile } from './utils/storage';
 function App() {
   const [activeTab, setActiveTab] = useState('dashboard');
   const [profile, setProfile] = useState(null);
+  const [theme, setTheme] = useState('light');
 
   useEffect(() => {
     setProfile(getProfile());
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    setTheme(savedTheme);
+    document.documentElement.setAttribute('data-theme', savedTheme);
   }, []);
+
+  const toggleTheme = () => {
+    const newTheme = theme === 'light' ? 'dark' : 'light';
+    setTheme(newTheme);
+    localStorage.setItem('theme', newTheme);
+    document.documentElement.setAttribute('data-theme', newTheme);
+  };
 
   const handleProfileSave = () => {
     setProfile(getProfile());
@@ -24,6 +35,10 @@ function App() {
 
   return (
     <div className="app-container">
+      <button className="theme-toggle no-print" onClick={toggleTheme} title="Toggle Dark Mode">
+        {theme === 'light' ? '🌙' : '☀️'}
+      </button>
+
       <header className="app-header">
         <h1>NutriGuide AI</h1>
         <p className="subtitle">Smart Food & Health Assistant</p>
